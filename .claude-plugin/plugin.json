@@ -1,0 +1,8 @@
+{
+  "name": "propyard",
+  "version": "0.1.0",
+  "description": "Claude builds your list of 3D assets in Blender. You review every build in a local 3D page: approve, mark spots, ask for changes.",
+  "author": { "name": "Blanco27" },
+  "license": "MIT",
+  "keywords": ["blender", "3d", "game-assets", "review"]
+}

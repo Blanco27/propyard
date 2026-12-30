@@ -1,0 +1,6 @@
+// Dark mode: every colour gets a deep, rich ground of its own and shines as the accent on top.
+// Yellow and orange would turn brown when darkened, so they sit on petrol, their opposite.
+export const STATUS_COLOR={building:"#79b4e6",checking:"#b5a2e6",changes:"#f0886a",failed:"#e08a9a",approved:"#7cc795",planned:"#c3cad1",asking:"#5fc2b6",removed:"#c9c4bd",own:"#d8d0c0"};
+export function lch(hex){const[r,g,b]=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4),l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459489*b),m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b),A=1.9779984951*l-2.428592205*m+.4505937099*s,B=.0259040371*l+.7827717662*m-.808675766*s;return[.2104542553*l+.793617785*m-.0040720468*s,Math.hypot(A,B),(Math.atan2(B,A)*180/Math.PI+360)%360]}
+export function deep(hex){const[l,c,h]=lch(hex),grey=c<.03,H=grey?250:h>=52&&h<=118?222:h>=25&&h<52?14:h,k=grey?.25:1,o=(L,C)=>`oklch(${L} ${(C*k).toFixed(3)} ${H.toFixed(1)})`;
+ return{d0:o(.43,.085),d1:o(.285,.066),d2:o(.2,.046),sf:o(.215,.034),fld:o(.165,.028),line:o(.4,.04),hov:o(.29,.042),hov2:o(.345,.05),card:o(.37,.065),word:o(.6,.105),mut:o(.79,.028),acc:`oklch(${Math.max(l,.76).toFixed(3)} ${c.toFixed(3)} ${h.toFixed(1)})`}}

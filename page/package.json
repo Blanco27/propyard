@@ -1,0 +1,2 @@
+{ "name": "propyard-page", "private": true, "type": "module", "scripts": { "build": "node build.mjs", "test": "node tests/run.mjs" },
+  "dependencies": { "three": "0.180.0" }, "devDependencies": { "esbuild": "^0.25.0", "puppeteer-core": "^24.0.0", "@fontsource-variable/bricolage-grotesque": "^5.0.0" } }

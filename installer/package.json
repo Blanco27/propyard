@@ -1,0 +1,13 @@
+{
+  "name": "propyard",
+  "version": "0.1.0",
+  "description": "Installs Propyard, the Claude Code plugin that builds sets of 3D assets in Blender.",
+  "bin": { "propyard": "propyard.mjs" },
+  "files": ["propyard.mjs"],
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": { "test": "node --test" },
+  "repository": { "type": "git", "url": "git+https://github.com/Blanco27/propyard.git", "directory": "installer" },
+  "keywords": ["claude-code", "plugin", "blender", "3d", "game-assets"],
+  "license": "MIT"
+}

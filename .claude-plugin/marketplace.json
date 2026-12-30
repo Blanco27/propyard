@@ -1,0 +1,7 @@
+{
+  "name": "propyard",
+  "owner": { "name": "Blanco27" },
+  "plugins": [
+    { "name": "propyard", "source": "./", "description": "Build 3D assets with Claude and Blender, review them in your browser." }
+  ]
+}

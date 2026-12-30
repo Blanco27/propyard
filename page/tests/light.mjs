@@ -1,0 +1,10 @@
+// Studio light: it comes first, metal mirrors a room instead of being black, the other lights stay without one
+import {test,wait} from "./lib.mjs";import {readFileSync,writeFileSync,readdirSync} from "node:fs";import {join} from "node:path";
+// The example chest, all of it bare metal
+const metal=f=>{const b=readFileSync(f),n=b.readUInt32LE(12),j=JSON.parse(b.toString("utf8",20,20+n));for(const m of j.materials){m.pbrMetallicRoughness={baseColorFactor:[.6,.6,.6,1],metallicFactor:1,roughnessFactor:.3}}let s=Buffer.from(JSON.stringify(j));s=Buffer.concat([s,Buffer.alloc((4-s.length%4)%4,32)]);const h=Buffer.from(b.subarray(0,20)),rest=b.subarray(20+n);h.writeUInt32LE(20+s.length+rest.length,8);h.writeUInt32LE(s.length,12);writeFileSync(f,Buffer.concat([h,s,rest]))};
+test("light","sentback",async T=>{const{pg,ok,click}=T;for(const f of readdirSync(T.dir,{recursive:true}).map(String).filter(f=>f.endsWith("model.glb")))metal(join(T.dir,f));await pg.reload();await T.until("light buttons",()=>document.querySelector('[data-act^="light:"]'));await wait(1800);
+ok("studio comes first and is on",await pg.$$eval('[data-act^="light:"]',L=>L.map(b=>b.dataset.act.slice(6)).join()==="studio,soft,hard,night"&&L[0].getAttribute("aria-pressed")!=="false"));
+// Share of nearly black pixels on the front of the chest
+const black=async()=>{const p=await pg.screenshot({encoding:"base64"});return pg.evaluate(async p=>{const i=new Image;i.src="data:image/png;base64,"+p;await i.decode();const c=document.createElement("canvas");c.width=c.height=160;const k=c.getContext("2d");k.drawImage(i,570,450,160,160,0,0,160,160);const d=k.getImageData(0,0,160,160).data;let n=0;for(let j=0;j<d.length;j+=4)if(d[j]+d[j+1]+d[j+2]<90)n++;return n/25600},p)};
+const studio=await black();await T.shot("studio");await click('[data-act="light:soft"]');await wait(500);const soft=await black();await T.shot("soft");ok("metal is not black in the studio",studio<.15,"black "+studio);ok("soft light has no room",soft>studio+.2,"soft "+soft+" studio "+studio);
+await click('[data-act="light:studio"]');await wait(500);ok("and back again",Math.abs(await black()-studio)<.02)});

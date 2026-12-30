@@ -1,0 +1,7 @@
+// Adding to a finished list: after a reload the page still adds, it doesn't start a new list
+import {test,wait} from "./lib.mjs";
+test("adding","states",async T=>{const{pg,ok,click,has}=T,top=()=>pg.evaluate(()=>[document.querySelector(".ttl b").textContent,document.querySelector(".sum").innerText,document.querySelector(".page h1").innerText].join("|"));
+await has("list is there","Storage room");await click("#blist");await click('[data-act="start:add"]');await wait(600);const before=await top();ok("says what it does",/^Storage room\|Add assets\|What should/.test(before),before);
+await pg.type("#widea","one more shelf");await wait(1500);await pg.reload();await wait(2500);const after=await top();ok("same after a reload",after===before,after);ok("text is kept",await pg.$eval("#widea",e=>e.value)==="one more shelf");
+// The list at the left moves when something changes. On the other pages it is neither drawn nor moving
+await click('[data-act="w:cancel"]');await wait(900);await pg.evaluate(()=>document.querySelector(".queue").firstElementChild.animate([{opacity:0},{opacity:1}],{duration:60000}));await click("#blist");await wait(400);ok("list at the left rests",await pg.evaluate(()=>!document.querySelector(".side").getAnimations({subtree:true}).length&&!document.querySelector(".queue").firstElementChild.checkVisibility()));await click("#blist");await wait(400);ok("and comes back",await pg.evaluate(()=>document.querySelector(".queue").firstElementChild.checkVisibility({visibilityProperty:true})))});

@@ -1,0 +1,16 @@
+// What nobody touched stays where it is: a choice never moves the page, a round closes the way it opened, details fold without a twitch
+import {test,wait} from "./lib.mjs";import {writeFileSync} from "node:fs";import {join} from "node:path";
+test("steady","states",async T=>{const{pg,ok,click,until}=T;await wait(2200);
+ const watch=async(f,go,ms=700)=>{await pg.evaluate((f,ms)=>{const F=new Function("return "+f);window.O=[];const t0=performance.now(),k=()=>{O.push(F());performance.now()-t0<ms&&requestAnimationFrame(k)};k()},f,ms);await go();await wait(ms+100);return pg.evaluate(()=>O)};
+ // the note about older assets comes with one choice and goes with the next
+ writeFileSync(join(T.dir,".asset-review","STYLE.md"),"# Style guide\n\n## Look\n\nPlain\n\n## Shape\n\nMixed: straight with soft edges\n\n- Large shapes\n\n## Avoid\n\n- Thin wires\n");await pg.reload();await wait(2200);await click("#bstyle");await until("shapes can be chosen",()=>document.querySelector(".s-round .rnd"));await wait(600);await pg.evaluate(()=>document.querySelector(".s-set").scrollIntoView({block:"center"}));await wait(200);
+ const seen=new Set;for(const[c,n,name]of[[".s-round",2,"Shape"],[".s-round",1,"Shape"],[".s-lines",1,"Comic lines"],[".s-round",3,"Shape"],[".s-round",2,"Shape"],[".s-lines",2,"Comic lines"]]){const q=name+" "+n,b=await pg.$(`${c} .rnd button:nth-child(${n})`);
+  const O=await watch('(()=>{const s=document.querySelector(".s-set"),r=s.getBoundingClientRect(),b=document.querySelector(".saved");return[r.top,r.height,b?b.parentElement.querySelector("h2").textContent:""]})()',()=>b.click(),900),d=i=>Math.max(...O.map(x=>x[i]))-Math.min(...O.map(x=>x[i]));
+  seen.add(!!await pg.$(".s-old"));ok(q+" moves nothing",d(0)<1&&d(1)<1,d(0)+" "+d(1));ok(q+" says Saved on its own card",O.at(-1)[2]===name&&O.every(x=>["",name,O[0][2]].includes(x[2])),JSON.stringify([...new Set(O.map(x=>x[2]))]))}
+ ok("the note about older assets was there meanwhile",seen.has(true)&&seen.has(false),String([...seen]));await click('[data-act="back"]');await wait(600);
+ // technical details: the last step is as small as the others
+ await click('[data-act="select:sea-chest"]');await wait(500);await click(".tb1 summary");await wait(600);{const O=await watch('document.querySelector(".tb1").offsetHeight',()=>click(".tb1 summary")),end=O.at(-1),i=O.findIndex(x=>x===end);ok("details fold without a twitch",O[0]>end&&(O[i-1]??end)-end<=3,O.slice(-60).join())}
+ // rounds
+ const id=await pg.evaluate(()=>{for(const b of document.querySelectorAll('.queue [data-act^="select:"]')){b.click();if(document.querySelector('.rail [data-act^="round:"]'))return b.dataset.act}});ok("an asset with rounds",!!id);
+ if(id){await wait(700);for(const w of["opens","closes"]){const O=await watch('[...document.querySelectorAll(".rail li")].map(e=>[e.dataset.k,e.getBoundingClientRect().left,e.dataset.out!=null])',()=>click('.rail [data-act^="round:"]'));let m=0;const a=new Map(O[0].map(x=>[x[0],x[1]])),b=O.find(x=>x.length!==O[0].length||x.some(([k,,o],i)=>k!==O[0][i][0]||o));
+  for(const[k,x]of b||[])if(a.has(k))m=Math.max(m,Math.abs(x-a.get(k)));ok("a round "+w+" step by step",!!b&&O.filter((x,i)=>i&&String(x)!==String(O[i-1])).length>5);ok("a round "+w+" softly",m<12&&!await pg.$(".rail li[data-out]"),String(m))}}});
